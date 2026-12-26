@@ -310,9 +310,9 @@ saveServerBtn.addEventListener('click', async () => {
     if (!res.ok) throw new Error(data.error);
 
     loadedFileName = data.filename.replace(/\.[^/.]+$/, '');
-    setActiveServerFile(data.filename);
+    setActiveServerFile(data.path || data.filename);
     fileTitle.textContent = data.filename;
-    setStatus(`Saved as ${data.filename}`);
+    setStatus(`Saved as ${data.path || data.filename}`);
     loadServerModels();
   } catch (err) {
     setStatus('Save error: ' + err.message, true);

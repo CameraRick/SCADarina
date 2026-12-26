@@ -68,6 +68,30 @@ def list_models():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/models', methods=['POST'])
+def save_model_file():
+    data = request.get_json(silent=True) or {}
+    filename = str(data.get('filename') or '').strip().replace('\\', '/')
+    code = data.get('code')
+    if not filename or filename.endswith('/'):
+        return jsonify({'error': 'No filename provided'}), 400
+    if not isinstance(code, str):
+        return jsonify({'error': 'No code provided'}), 400
+    if not filename.lower().endswith(('.scad', '.csg')):
+        filename += '.scad'
+
+    try:
+        dest_path = get_safe_path(filename)
+        if os.path.isdir(dest_path):
+            return jsonify({'error': 'A folder with that name already exists'}), 400
+        os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+        with open(dest_path, 'w', encoding='utf-8') as f:
+            f.write(code)
+        rel_path = os.path.relpath(dest_path, MODELS_DIR).replace(os.sep, '/')
+        return jsonify({'success': True, 'filename': os.path.basename(dest_path), 'path': rel_path})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/api/models/file', methods=['GET'])
 def load_model_file():
     filepath = request.args.get('path', '').strip()
