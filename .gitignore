@@ -1,0 +1,6 @@
+# Docker bind mounts (see docker-compose.yml): user data, not part of the repo.
+# The README.md placeholders stay tracked so the folders exist after a clone.
+scadarina/models/*
+!scadarina/models/README.md
+scadarina/libraries/*
+!scadarina/libraries/README.md
